@@ -1,0 +1,12 @@
+@"
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+data/processed/
+db/
+reports/figures/
+reports/tables/
+reports/quality/
+reports/data_quality_report.csv
+"@ | Out-File -Encoding ascii .gitignore

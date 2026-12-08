@@ -1,0 +1,43 @@
+{
+  "snapshot_date": "2026-12-08",
+  "files": [
+    {
+      "name": "enrollment_2020-21.csv",
+      "bytes": 19159186,
+      "sha256": "5cef0e62c4998dbf74bb2116a468f1b87ea1f296f29bd830988796cc543cf1cb"
+    },
+    {
+      "name": "enrollment_2021-22.csv",
+      "bytes": 19015035,
+      "sha256": "ffbfcd0bfe326c80a5f11b55ee7a9b20d4014107e7a5dc1e7023142b9be35287"
+    },
+    {
+      "name": "enrollment_2022-23.csv",
+      "bytes": 18970785,
+      "sha256": "d53142a5a1f50886336479d67fbbebe3e16a65f15bfbfa2cb57714ac3d05ec49"
+    },
+    {
+      "name": "enrollment_2023-24.csv",
+      "bytes": 19010469,
+      "sha256": "cb9457d1dd12cccde880e0d8065212f16a4a5970ac525d5e2f8c90069f1c3657"
+    },
+    {
+      "name": "enrollment_2024-25.csv",
+      "bytes": 19223401,
+      "sha256": "dd14e211bb32d8b80450c1e061397f6d7d3c819cef2070f204ddf33395ff5dac"
+    },
+    {
+      "name": "enrollment_2025-26.csv",
+      "bytes": 18840355,
+      "sha256": "8c80173a7fc29eb3dd7b9e018d603022c731713d794945a8c9c2a2f0f190ee9e"
+    }
+  ],
+  "encodings": {
+    "2020-21": "utf-8",
+    "2021-22": "utf-8",
+    "2022-23": "utf-8",
+    "2023-24": "utf-8",
+    "2024-25": "utf-8",
+    "2025-26": "latin-1"
+  }
+}
