@@ -69,13 +69,16 @@ class IssueLog:
     """The 'logbook' from notebook 03: one row per problem found and what we did."""
 
     def __init__(self):
+        """Start with an empty log."""
         self.rows = []
 
     def add(self, area, issue, rows_affected, action):
+        """Record one problem: where it is, what it is, how many rows it affects, and what was done."""
         self.rows.append({"area": area, "issue": issue,
                           "rows_affected": int(rows_affected), "action": action})
 
     def to_frame(self):
+        """The log as a DataFrame."""
         return pd.DataFrame(self.rows, columns=["area", "issue", "rows_affected", "action"])
 
 
@@ -88,6 +91,7 @@ def enrollment_columns(df):
 
 
 def _cols_for(enroll_cols, prefixes, sex):
+    """Enrollment columns for one sex whose names start with any of the given prefixes."""
     return [c for c in enroll_cols if c.endswith("_" + sex) and c.startswith(prefixes)]
 
 
@@ -172,6 +176,7 @@ def add_region_consistent(df, issues=None):
 
 
 def _strip(value):
+    """Remove leading and trailing spaces from text; leave other values unchanged."""
     return value.strip() if isinstance(value, str) else value
 
 
@@ -206,6 +211,7 @@ def fix_mojibake(text):
 
 
 def fix_school_names(df, issues=None):
+    """Repair double-encoded characters in school names and log how many were fixed."""
     bad = df["school_name"].str.contains(MOJIBAKE_PATTERN, na=False)
     df.loc[bad, "school_name"] = df.loc[bad, "school_name"].map(fix_mojibake)
     if issues is not None:
@@ -275,6 +281,7 @@ def compress_text_columns(df, max_unique_share=0.5):
 # The two public functions
 # --------------------------------------------------------------------------
 def clean_with_report(frames):
+    """Run every cleaning step and return (cleaned DataFrame, issue log as a DataFrame)."""
 
     if not frames:
         raise ValueError("clean() received no data")
@@ -304,6 +311,7 @@ def validate(df):
     problems = []
 
     def check(ok, message):
+        """Record the message if the rule is not satisfied."""
         if not ok:
             problems.append(message)
 

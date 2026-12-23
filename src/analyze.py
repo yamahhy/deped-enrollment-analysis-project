@@ -1,3 +1,5 @@
+"""analyze.py - the analysis as SQL queries on db/enrollment.db; results are saved as CSV tables.
+"""
 import json
 from pathlib import Path
 
@@ -8,9 +10,11 @@ LEVELS = {"Kinder": "kinder", "Elementary": "elementary", "Junior High": "jhs", 
 
 
 def _query(con, sql, params=()):
+    """Run a SQL query and return the result as a DataFrame."""
     return pd.read_sql_query(sql, con, params=params)
 
 def first_last_years(con):
+    """First and last school year found in the database."""
     row = con.execute("SELECT MIN(school_year), MAX(school_year) FROM enrollment").fetchone()
     return row[0], row[1]
 

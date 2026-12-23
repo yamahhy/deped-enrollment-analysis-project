@@ -15,14 +15,14 @@ One command rebuilds every table, figure and number in the report from the raw f
 
 ## Quick start
 
-Tested with Python 3.10 on Windows, and also run from a clean copy on Python 3.12 on Linux. From the project root:
+**Python 3.10 to 3.13** (tested on 3.10 on Windows, 3.12 on Linux, and by peer auditors on 3.10 and 3.13). **Python 3.14 is not supported** because the pinned numpy 2.2.6 has no 3.14 release. From the project root:
 
 ```
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python run_all.py                 # about 1 minute
-python -m pytest                  # all 36 tests should pass
+python -m pytest                  # all 39 tests should pass
 ```
 
 `run_all.py` creates `data/processed/`, `db/`, `reports/figures/`, `reports/tables/` and `reports/quality/`.
@@ -31,8 +31,8 @@ These folders can be deleted at any time and are rebuilt from nothing. **Never d
 ## Raw data and snapshot
 
 The dated raw snapshot analysed in this project is included in `data/raw/` (six files, `enrollment_2020-21.csv` ... `enrollment_2025-26.csv`), so the exact results can be reproduced. The files are only read, never edited.
-Each run writes `data/raw/snapshot_manifest.json` with the file names, sizes, SHA-256 hashes and the date they were read.
-**Snapshot date (final run): 2026-12-07.**
+The first run writes the manifest; later runs only check it.
+**Snapshot date (final run): 2026-12-08.**
 
 To download a fresh copy, use the official DepEd Machine-Ready Files portal, https://www.deped.gov.ph/machine-ready-files/ ,
 and place the six enrollment files in `data/raw/` (sub-folders are fine; they are found automatically).
@@ -55,7 +55,7 @@ acquire.fetch_all  ->  clean.clean + clean.validate  ->  quality.run  ->  databa
 | `src/analyze.py`                  | The analysis as SQL queries; saves tables to `reports/tables/`                                               |
 | `src/figures.py`                  | Six figures; each title states its finding and is computed from the data                                     |
 | `tests/`                          | pytest tests for cleaning, validation, SQL tables, quality warnings, figures and the report                  |
-| `scripts/scale_test.py`           | The 10x data test (`python scripts/scale_test.py --factor 10`)                                               |
+| `scripts/scale_test.py`           | The 10x data test (`python scripts/scale_test.py --factor 10`, needs about 8 GB RAM; use `--factor 3` on smaller machines) |
 | `scripts/build_report.py`         | Builds `reports/report.pdf` from the generated tables and figures                                            |
 | `scripts/barmm_check.py`          | BARMM sensitivity check (see "Is the BARMM growth reliable?")                                                |
 | `notebooks/`                      | The exploration behind the pipeline (inspection, integration, cleaning, EDA)                                 |
@@ -133,6 +133,8 @@ Overall confidence: **medium**. The direction is consistent across checks, but t
 - Strand-level comparison across all six years is not valid, so the analysis uses grade-level and level totals.
 - Unusual values are flagged, never deleted. See `reports/data_quality_report.csv` and `reports/quality/quality_report.md`.
 - The pipeline passed a 10x scale test: 3.62M rows ran in 214 seconds with a 7.1 GB peak, and every total scaled exactly.
+  `python scripts/scale_test.py --factor 10` peaked at 7.1 GB on the author's laptop and at 4.9 and 6.3 GB on two peer-audit machines (time 42 to 214 seconds).
+  On a machine with 8 GB of RAM, close other programs or add swap space, because it can run out of memory. On a smaller machine, use `--factor 3` (about 35 seconds, 3 GB peak).
 
 ## Notes for developers
 
@@ -140,7 +142,7 @@ Overall confidence: **medium**. The direction is consistent across checks, but t
 - **Raw data is read-only.** `data/raw/` is never edited. `acquire.py` records file names, sizes and SHA-256 hashes in `snapshot_manifest.json`.
 - **Adding a new school year:** put the file in `data/raw/` with the same name pattern (`enrollment_<SY>.csv`), then run `python run_all.py`. Check `src/loader.py` and `src/clean.py` first. The SY 2025-26 file needed renames (`SUCsLUCs`), `Yes/No` instead of `True/False`, a different encoding and new SHS columns, so expect similar changes.
 - **Tunable settings** are at the top of `src/clean.py`: `BIG_JUMP_RATIO`, `BIG_JUMP_MIN_STUDENTS`, `SEX_RATIO_LIMIT`, `SEX_RATIO_MIN_STUDENTS`, and the Visayas and BARMM groupings.
-- **Tests:** run `pytest` (36 tests: cleaning rules, validation, SQL tables, quality warnings, figures, report). Add a test whenever you add or change a cleaning rule.
+- **Tests:** run `pytest` (39 tests: cleaning rules, validation, SQL tables, quality warnings, figures, report, headline counts on the real data). Add a test whenever you add or change a cleaning rule.
 - **Scale check:** rerun `scripts/scale_test.py` after changes to `clean.py` or `database.py`.
 - **Rebuilding the report:** run `python scripts/build_report.py` after `run_all.py`, so the report numbers match the generated tables.
 - **Next improvements:** confirm how DepEd encodes zeros versus blanks in SY 2025-26; compare enrollment with other DepEd tables; if a dashboard is added, build it from `reports/tables/`, not from the raw files.
@@ -155,8 +157,8 @@ The raw snapshot is included for reproducibility; follow the DepEd portal's term
 ## Reproducibility statement
 
 - Rebuild from nothing: delete `data/processed`, `db` and `reports/figures` (never `data/raw`), then run `pip install -r requirements.txt`, `python run_all.py` and `pytest`.
-- Raw data snapshot date: 2026-12-07 (see `data/raw/snapshot_manifest.json`).
-- Package versions are pinned in `requirements.txt`. Python 3.10 or later.
+- Raw data snapshot date: 2026-12-08 (see `data/raw/snapshot_manifest.json`).
+- Package versions are pinned in `requirements.txt`. Use Python 3.10 to 3.13. On Python 3.14 with the pinned numpy 2.2.6, a peer auditor got 341 instead of 361 big-jump flags with no error; `run_all.py` now warns on 3.14 and `tests/test_real_data_counts.py` pins the counts. With numpy 2.3.5 on Python 3.14 the counts were correct (361 and 266), but numpy 2.3 needs Python 3.11 or later, so the pin stays at 2.2.6.
 
 ## More
 

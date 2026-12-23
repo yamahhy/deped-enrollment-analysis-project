@@ -1,4 +1,7 @@
+"""run_all.py - one command that rebuilds every table, figure and quality report from the raw files.
+"""
 import logging
+import sys
 from pathlib import Path
 
 from src import acquire, analyze, clean, database, figures, quality
@@ -7,7 +10,13 @@ ROOT = Path(__file__).resolve().parent
 
 
 def main():
+    """Run the pipeline once: acquire, clean, validate, quality report, database, SQL analysis, figures."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if sys.version_info >= (3, 14):
+        logging.warning("Python %d.%d is not supported: the pinned numpy 2.2.6 supports Python 3.10 to 3.13, "
+                        "and results can differ (for example 341 instead of 361 big-jump flags). "
+                        "Use Python 3.10 to 3.13. tests/test_real_data_counts.py checks the counts.",
+                        *sys.version_info[:2])
     raw = acquire.fetch_all()                          # 1 reads data/raw, writes a dated manifest
     df, report = clean.clean_with_report(raw)          # 2 transform
     clean.validate(df)                                 # 3 raises an error if any check fails

@@ -33,12 +33,13 @@ Claude (Anthropic) in the claude.ai chat interface. No other AI tools.
 | Performance           | The 10x scale test script and memory changes (`category` dtype, releasing frames)                                                                                                                        |
 | BARMM check           | After my instructor questioned the BARMM growth, AI helped me write `scripts/barmm_check.py` to compare the growth under different definitions (raw labels, adjusted, Sulu excluded, same schools only)  |
 | Documentation         | First drafts of the README, data dictionary and report wording, which I then edited                                                                                                                      |
-| Pre-submission review | AI checked my project folder against the guide's submission checklist and rubric and listed what was missing. This was not a peer audit; no peer audit was done.                                         |
+| Pre-submission review | AI checked my project folder against the guide's submission checklist and rubric and listed what was missing. This was a practice review, not a peer audit. |
+| Peer-audit response   | Before the peer audits, AI ran a practice reproducibility audit of my project. After I received two peer audits (F. Nunez, 22 Dec 2026; M. A. Soliva, 23 Dec 2026), AI helped me sort the findings, reproduce the Python 3.14 / numpy flag-count difference, draft the fixes, and draft my author response. I reviewed each change and reran the pipeline and tests. |
 | Reflection            | I wrote my answers in my own words. AI helped me organize them, expand three answers (2, 5 and 6), and draft a placeholder answer for question 3. I checked that every statement is true for my project. |
 
 ## How I checked the AI output
 
-- Ran `python run_all.py` and `pytest` (36 tests passing) from a fresh state, and rebuilt the report from the generated tables.
+- Ran `python run_all.py` and `pytest` (39 tests passing after the peer-audit fixes; 36 before) from a fresh state, and rebuilt the report from the generated tables.
 - Compared the pipeline's results with my notebook results: 362,023 rows, 101 columns, same yearly totals.
 - Compared the SQL tables with a separate pandas calculation (trend, same-school set, regions, sector shares).
 - Broke a cleaning rule on purpose to confirm a test fails.
@@ -46,6 +47,7 @@ Claude (Anthropic) in the claude.ai chat interface. No other AI tools.
 - Checked that every figure title matches what its chart shows.
 - Checked the BARMM numbers by running `scripts/barmm_check.py` and comparing its output with the table in the README.
 - Checked that the numbers in the README, report and slides agree with `reports/tables/`.
+- After the peer audits: reran `python run_all.py`, `python scripts/build_report.py` and `pytest`; checked that Python 3.14 with numpy 2.3.5 gives the report's flag counts (361 and 266); and could not build numpy 2.2.6 on Python 3.14 to reproduce the auditor's 341 myself.
 
 ## What I can explain
 

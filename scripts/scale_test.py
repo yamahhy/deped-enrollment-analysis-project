@@ -45,6 +45,7 @@ def scale_frames(frames, factor):
 
 
 def main():
+    """Run the pipeline on factor-times the data, print the time and memory of each stage, and check the totals scale exactly."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--factor", type=int, default=10)
     factor = parser.parse_args().factor
@@ -52,6 +53,7 @@ def main():
     timings, t0 = {}, time.perf_counter()
 
     def stage(name, since):
+        """Print and store the time since 'since' for one stage; return the new start time."""
         timings[name] = round(time.perf_counter() - since, 1)
         print(f"  {name:<22}{timings[name]:>7.1f} s   peak memory {peak_memory_mb():>7,.0f} MB", flush=True)
         return time.perf_counter()

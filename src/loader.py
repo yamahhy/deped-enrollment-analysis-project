@@ -8,6 +8,7 @@ import pandas as pd
 
 
 def find_enrollment_files(raw_dir):
+    """All enrollment_*.csv files under raw_dir (sub-folders included); error if there are none."""
     files = sorted(Path(raw_dir).rglob("enrollment_*.csv"))
     if not files:
         raise FileNotFoundError(f"No enrollment_*.csv files found in {raw_dir}")
@@ -15,6 +16,7 @@ def find_enrollment_files(raw_dir):
 
 
 def get_school_year(path):
+    """Read the school year (for example '2020-21') from a file name."""
     match = re.search(r"(\d{4}-\d{2})", Path(path).name)
     if match is None:
         raise ValueError(f"Cannot find a school year in file name: {path}")

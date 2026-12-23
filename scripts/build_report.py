@@ -4,8 +4,9 @@ build_report.py - builds reports/report.pdf (4-6 pages) from the pipeline's own 
     python run_all.py                    # first: creates the tables, figures and quality files
     python scripts/build_report.py       # then: writes reports/report.pdf
 
-Every number in the report is read from reports/tables/*.csv or reports/quality/*.csv, and the
-figures are the PNGs from reports/figures/, so the report always matches the pipeline.
+Every number in the report is read from reports/tables/*.csv or reports/quality/*.csv (the one exception is the
+BARMM same-schools figure, computed from data/processed/enrollment_clean.csv.gz), and the figures are the PNGs
+from reports/figures/, so the report always matches the pipeline.
 EDIT THE WORDING in the TEXT sections below to make the report yours, then rerun this script.
 """
 import json
@@ -127,6 +128,18 @@ def footer(canvas, doc):
     canvas.restoreState()
 
 
+# BARMM growth among the schools that are in BARMM in ALL six years (same rule as version 5 in scripts/barmm_check.py).
+_clean = pd.read_csv(ROOT / "data" / "processed" / "enrollment_clean.csv.gz",
+                     usecols=["school_id", "school_year", "region_consistent", "total_enrollment"], low_memory=False)
+_barmm = _clean[_clean["region_consistent"] == "BARMM"]
+_years_in_barmm = _barmm.groupby("school_id")["school_year"].nunique()
+barmm_same_ids = _years_in_barmm[_years_in_barmm == len(years)].index
+_same_totals = _barmm[_barmm["school_id"].isin(barmm_same_ids)].groupby("school_year")["total_enrollment"].sum()
+barmm_same_change = (_same_totals[last] / _same_totals[first] - 1) * 100
+barmm_note = (f" Part of BARMM's growth comes from schools that entered the records: among the {len(barmm_same_ids):,} schools "
+              f"in BARMM in all six years, enrollment grew {P(barmm_same_change)}." if grow[0][0] == "BARMM" else "")
+del _clean, _barmm
+
 # ------------------------------- TEXT (edit the wording here) -------------------------------
 story = [
     P_("Recorded School Enrollment in the Philippines, SY 2020-21 to SY 2025-26", title),
@@ -197,7 +210,7 @@ story += [
     P_(f"The combined Visayas group (Regions VI, VII and NIR) holds the largest share ({visayas['share_of_national_pct']:.1f}%) of recorded enrollment, "
        f"and {big_single} is the largest single region ({single.loc[big_single, 'share_of_national_pct']:.1f}%). Since SY {first}, "
        f"{grow[0][0]} ({P(grow[0][1])}), {grow[1][0]} ({P(grow[1][1])}) and {grow[2][0]} ({P(grow[2][1])}) grew, while "
-       f"{decl[0][0]} ({P(decl[0][1])}), {decl[1][0]} ({P(decl[1][1])}) and {decl[2][0]} ({P(decl[2][1])}) shrank most."),
+       f"{decl[0][0]} ({P(decl[0][1])}), {decl[1][0]} ({P(decl[1][1])}) and {decl[2][0]} ({P(decl[2][1])}) shrank most." + barmm_note),
     figure("fig2_regions.png", 4.5, f"Figure 2. Recorded enrollment by region in SY {last}, with share of the national total and change since SY {first}. Orange: combined Visayas regions."),
 
     P_(f"4.3 Public schools hold {pub_last:.0f}% of enrollment; the private share rose from {priv_low:.1f}% (SY {priv_low_year}) to {priv_last:.1f}%", h2),
@@ -234,8 +247,8 @@ story += [
         f"{ratio_flags} (one sex over 95%) are flagged and kept. Schools abroad (PSO) are not shown in the regional chart.",
         "<b>Fairness.</b> Large regions dominate totals, so regional comparisons here use percent change and share, not size alone; "
         "small regions can shift a lot without moving the national picture.",
-        "<b>Privacy and licence.</b> The data are school-level counts, with no individual students. The raw files are not redistributed here; "
-        "anyone reusing derived data should follow the terms on the DepEd Machine-Ready Files portal.",
+        "<b>Privacy and licence.</b> The data are school-level counts, with no individual students. The raw snapshot is included in data/raw/ so the results can be reproduced; "
+        "anyone redistributing it or derived data should follow the terms on the DepEd Machine-Ready Files portal.",
     ]),
 
     P_("6. Recommendation", h1),

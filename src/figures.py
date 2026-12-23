@@ -25,10 +25,12 @@ plt.rcParams.update({
 })
 
 def to_millions(x, pos=None):
+    """Axis formatter: 1500000 becomes '1.5M'."""
     return f"{x / 1e6:.1f}M"
 
 
 def _save(fig, name, out_dir):
+    """Save the figure as a PNG in out_dir, close it, and return the file path."""
     path = Path(out_dir) / name
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -36,11 +38,13 @@ def _save(fig, name, out_dir):
 
 
 def _note(fig, text, y=-0.03):
+    """Add a small grey note line (source, y-axis remarks) under the figure."""
     fig.text(0.01, y, text, fontsize=8, color=GREY)
 
 
 # --------------------------------------------------------------------------
 def fig_total_by_year(results, out_dir):
+    """Figure 1: total recorded enrollment by year, all schools and the same-schools group."""
     trend, panel_size = results["trend"], results["panel_size"]
     peak = trend["all_schools"].idxmax()
     after = trend["all_pct_change"].loc[trend.index > peak]
@@ -73,6 +77,7 @@ def fig_total_by_year(results, out_dir):
 
 
 def fig_regions(results, out_dir):
+    """Figure 2: enrollment by region in the latest year, labelled with share and change since the first year."""
     reg, first, last = results["regions"], results["first"], results["last"]
     single = reg[~reg.index.str.startswith("Visayas")]            # the combined bar is not one region
     biggest = single["enroll_last"].idxmax()
@@ -102,6 +107,7 @@ def fig_regions(results, out_dir):
 
 
 def fig_sectors(results, out_dir):
+    """Figure 3: enrollment by sector (stacked bars) and the private share over time."""
     enroll, share, first, last = results["sector_enroll"], results["sector_share"], results["first"], results["last"]
     private = share["Private"]
     low_year = private.idxmin()
@@ -137,6 +143,7 @@ def fig_sectors(results, out_dir):
 
 
 def _level_of(grade):
+    """Group label for a grade, for example 'Grade 8' becomes 'Junior High (G7-G10)'."""
     if grade in ("Kinder", "Non-graded"):
         return grade
     n = int(grade.split()[1])
@@ -144,6 +151,7 @@ def _level_of(grade):
 
 
 def fig_grades_latest(results, out_dir):
+    """Figure 4: students by grade in the latest school year."""
     grades, last = results["grades"], results["last"]
     latest = grades[last]
     regular = latest.drop("Non-graded", errors="ignore")
@@ -172,6 +180,7 @@ def fig_grades_latest(results, out_dir):
 
 
 def fig_grade_heatmap(results, out_dir):
+    """Figure 5: students by grade and school year, in millions (heatmap)."""
     table = results["grades"].drop(index="Non-graded", errors="ignore") / 1e6
     years = list(table.columns)
     fig, ax = plt.subplots(figsize=(8, 6.2))
@@ -195,6 +204,7 @@ def fig_grade_heatmap(results, out_dir):
 
 
 def fig_male_female(results, out_dir):
+    """Figure 6: male and female students by level, and the female share in the first and last year."""
     sex, first, last = results["sex"], results["first"], results["last"]
     names = ["Kinder", "Elementary", "Junior High", "Senior High"]
     last_rows = sex[(sex["school_year"] == last) & sex["level"].isin(names)].set_index("level").loc[names]

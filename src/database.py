@@ -28,7 +28,6 @@ ENROLLMENT_COLUMNS = [
     "total_male", "total_female", "total_enrollment",
 ]
 
-
 def grade_groups(df):
     """{'Kinder': ['kinder'], 'Grade 1': ['g1'], ..., 'Grade 11': [all g11 strands], 'Non-graded': [...]}"""
     base = sorted({re.sub(r"_(male|female)$", "", c) for c in enrollment_columns(df)})
@@ -39,7 +38,6 @@ def grade_groups(df):
     groups["Grade 12"] = [n for n in base if n.startswith("g12")]
     groups["Non-graded"] = ["esng", "jhsng"]
     return groups
-
 
 def grade_enrollment(df):
     """Long table: school_year, grade, grade_order, male, female, students."""
@@ -58,7 +56,7 @@ def grade_enrollment(df):
 def build(df, db_path=DB_PATH):
     """Create the database (fresh every run) and return an open connection."""
     grades = grade_enrollment(df)
-    # Safety check from notebook 04: the grades must add up to total_enrollment in every year.
+    # Safety check: the grades must add up to total_enrollment in every year.
     by_year = grades.groupby("school_year")["students"].sum().round()
     totals = df.groupby("school_year")["total_enrollment"].sum().round()
     if not (by_year == totals).all():
